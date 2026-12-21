@@ -1,0 +1,8 @@
+# Profile "local-aws": the AWS code paths against local emulators
+# (docker-compose: DynamoDB Local on 8001, LocalStack S3 on 4566).
+copilot:
+  storage:
+    type: dynamodb
+    files: s3
+    create-table: true
+    endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
