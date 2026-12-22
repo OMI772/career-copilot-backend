@@ -1,0 +1,18 @@
+# Profile "aws": production on ECS Fargate. Activate with SPRING_PROFILES_ACTIVE=aws.
+# Secrets (API keys) come from Secrets Manager through the ECS task definition,
+# never from this file.
+copilot:
+  seed-demo-data: false
+  storage:
+    type: dynamodb
+    files: s3
+  security:
+    enabled: true
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # https://cognito-idp.<region>.amazonaws.com/<user-pool-id>
+          issuer-uri: ${COGNITO_ISSUER_URI}

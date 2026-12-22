@@ -1,0 +1,24 @@
+# Local AWS emulation.
+#
+#   docker compose up localstack       DynamoDB + S3 on http://localhost:4566, then run the app on your
+#                                      machine with:  SPRING_PROFILES_ACTIVE=local-aws ./mvnw spring-boot:run
+#   docker compose up --build app      the app itself in a container (in-memory storage), on port 8000
+services:
+  localstack:
+    image: localstack/localstack:4
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: dynamodb,s3
+    volumes:
+      - ./localstack/init:/etc/localstack/init/ready.d:ro
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-stub}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      UPLOAD_DIR: /tmp/uploads

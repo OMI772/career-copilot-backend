@@ -1,0 +1,45 @@
+{
+  "family": "career-copilot-backend",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/career-copilot-execution-role",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/career-copilot-task-role",
+  "containerDefinitions": [
+    {
+      "name": "career-copilot-backend",
+      "image": "REPLACED_BY_THE_DEPLOY_WORKFLOW",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8000, "protocol": "tcp" }],
+      "stopTimeout": 120,
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "aws" },
+        { "name": "AWS_REGION", "value": "eu-west-1" },
+        { "name": "DYNAMODB_TABLE", "value": "career-copilot" },
+        { "name": "S3_BUCKET", "value": "career-copilot-uploads-ACCOUNT_ID" },
+        { "name": "COGNITO_ISSUER_URI", "value": "https://cognito-idp.eu-west-1.amazonaws.com/USER_POOL_ID" },
+        { "name": "PUBLIC_BASE_URL", "value": "https://api.example.com" },
+        { "name": "CORS_ORIGINS", "value": "https://app.example.com" },
+        { "name": "AI_PROVIDER", "value": "bedrock" },
+        { "name": "AI_MODEL", "value": "BEDROCK_MODEL_OR_INFERENCE_PROFILE_ID" }
+      ],
+      "secrets": [
+        {
+          "name": "LINKEDIN_ACCESS_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:eu-west-1:ACCOUNT_ID:secret:career-copilot/linkedin-token"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/career-copilot-backend",
+          "awslogs-region": "eu-west-1",
+          "awslogs-stream-prefix": "app",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}
